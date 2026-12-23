@@ -1,0 +1,12 @@
+{
+  "name": "table-client",
+  "description": "A small example client for the choom.gg table: the sandbox and cross-play. Fan-made and unofficial.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

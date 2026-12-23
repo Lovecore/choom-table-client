@@ -1,0 +1,94 @@
+[
+  {
+    "name": "Arasaka (starter)",
+    "legends": ["goro takemura||hands unclean", "yorinobu arasaka||embracing destruction", "saburo arasaka||stubborn patriarch"],
+    "main": [
+      ["chrome fang||", 2],
+      ["minotaur||", 2],
+      ["ruthless lowlife||", 3],
+      ["swordwise huscle||", 2],
+      ["emergency atlus||", 2],
+      ["field operator||", 2],
+      ["goro takemura||losing his way", 2],
+      ["maxtac av||", 2],
+      ["arasaka emergency radioport||", 2],
+      ["mantis blades||", 3],
+      ["satori||sword of saburo", 3],
+      ["industrial assembly||", 2],
+      ["over the edge||", 2],
+      ["shattered memories||", 2],
+      ["corpo security||", 3],
+      ["sandevistan||", 3],
+      ["corporate surveillance||", 3]
+    ]
+  },
+  {
+    "name": "The Heist (starter)",
+    "legends": ["v||corporate exile", "viktor vektor||sit down and relax", "jackie welles||pour one out for me"],
+    "main": [
+      ["dexter deshawn||one last chance", 2],
+      ["heywood ripperdoc||", 2],
+      ["offduty malfini||", 2],
+      ["secondhand bombus||", 2],
+      ["t-bug||amateur philosopher", 2],
+      ["kiroshi optics||", 3],
+      ["mandibular upgrade||", 3],
+      ["zetatech faceplate||", 3],
+      ["afterparty at lizzie's||", 2],
+      ["delamain cab||", 3],
+      ["evelyn parker||scheming siren", 3],
+      ["mt0d12 flathead||", 2],
+      ["psycho squad||", 2],
+      ["dying night||v's pistol", 2],
+      ["tetratronic rippler||", 2],
+      ["floor it||", 3],
+      ["reboot optics||", 2]
+    ]
+  },
+  {
+    "name": "Chrome Clinic",
+    "legends": ["viktor vektor||sit down and relax", "river ward||detective on the hunt", "wakako okada||peace and harmony"],
+    "main": [
+      ["viktor vektor||you might feel a little pinch", 3],
+      ["secondhand bombus||", 3],
+      ["augmented negotiators||", 3],
+      ["sketchy ripper||", 3],
+      ["dexter deshawn||one last chance", 3],
+      ["rockn' rockerboy||", 2],
+      ["maelstrom goons||", 3],
+      ["t-bug||amateur philosopher", 2],
+      ["misty olszewski||mender of broken spirits", 2],
+      ["mox inciters||", 2],
+      ["kiroshi optics||", 3],
+      ["mandibular upgrade||", 2],
+      ["zetatech faceplate||", 3],
+      ["dying night||v's pistol", 3],
+      ["tetratronic rippler||", 2],
+      ["floor it||", 3],
+      ["afterparty at lizzie's||", 2]
+    ]
+  },
+  {
+    "name": "Night Shift",
+    "legends": ["goro takemura||vengeful bodyguard", "padre||man of the cross", "v||streetkid"],
+    "main": [
+      ["corpo security||", 3],
+      ["emergency atlus||", 3],
+      ["field operator||", 3],
+      ["maxtac av||", 2],
+      ["valentino guerrera||", 3],
+      ["valentino street racer||", 2],
+      ["swordwise huscle||", 3],
+      ["la llorona||ghost of the past", 3],
+      ["ruthless lowlife||", 3],
+      ["6th street recruits||", 2],
+      ["mantis blades||", 3],
+      ["sandevistan||", 3],
+      ["satori||sword of saburo", 2],
+      ["corporate surveillance||", 3],
+      ["synapse burnout||", 3],
+      ["detonate||", 2],
+      ["fool on the hill||", 2]
+    ]
+  }
+]
