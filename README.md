@@ -8,8 +8,8 @@ Plain JavaScript modules, no dependencies, no build step. It draws cards as text
 
 ![The table in a browser](docs/table.png)
 
-**You need a key.** Apply at [dev.choom.gg](https://dev.choom.gg); a sandbox key is enough to play a whole game. **Cross-play is not open
-yet**: that half of the client is here so that you can see how it will work.
+**You need a key.** Apply at [dev.choom.gg](https://dev.choom.gg); a sandbox key is enough to play a whole game. **Cross-play opens
+for one project at a time**: that half of the client needs its own key, which you make once we switch it on for yours.
 
 Fan-made and unofficial. Not approved or endorsed by CD PROJEKT RED or WeirdCo.
 
