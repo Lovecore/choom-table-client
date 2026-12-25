@@ -1,7 +1,7 @@
 // The screens before the table: who you are, which deck, and waiting for the other player.
 import { h } from './dom.js';
 
-const PRIVACY_URL = 'https://choom.gg/privacy';
+const PRIVACY_URL = 'https://choom.gg/privacy#other-simulators';
 
 const REGIONS = [
   ['', 'I would rather not say'], ['wnam', 'North America, west'], ['enam', 'North America, east'], ['sam', 'South America'],
