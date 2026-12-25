@@ -26,6 +26,9 @@ const WORDS = {
   games_cap: 'Our players have had all their cross-play games for today.',
   new_player_cap: 'We cannot add more new cross-play players today.',
   report_cap: 'That is a lot of reports in one hour. Try again later.',
+  not_disputable: 'This result cannot be disputed: the players settled it, the staff of choom.gg have decided, or it is more than 48 hours ago.',
+  bad_dispute: 'Say what went wrong, in 10 to 1000 characters.',
+  dispute_cap: 'Too many disputes were sent today. Try again tomorrow.',
   unknown_match: 'We cannot find that game.',
   bad_match: 'We cannot find that game.',
   unknown_player: 'We cannot find that game.',
@@ -210,6 +213,15 @@ export async function leave(player) {
 /** Works during a game and after it. The chat is not sent along: choom.gg has it. */
 export async function report(player, { matchId, reason, details }) {
   await call('POST', '/reports', { ref: player.ref, matchId, reason, ...(details && { details }) });
+  return { passedOn: true };
+}
+
+/** The table got the result wrong, says the player. The staff of choom.gg decide, so the result is open again until they have. */
+export async function dispute(player, { matchId, details }) {
+  await call('POST', `/matches/${encodeURIComponent(matchId)}/dispute`, { ref: player.ref, details });
+  const game = gameOf(player, matchId);
+  if (game) settle(game, null);
+  askedAt.set(matchId, Date.now());
   return { passedOn: true };
 }
 

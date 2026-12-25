@@ -15,7 +15,7 @@ export function hello({ ui, act }) {
     h('p', null, 'This is a fan-made, unofficial client for the Cyberpunk Trading Card Game. CD PROJEKT RED and WeirdCo did not make it and do not endorse it.'),
     h('ul', null,
       h('li', null, 'Your games are played on choom.gg’s table, which decides every game. The other player may be using other software.'),
-      h('li', null, 'choom.gg receives and keeps: a random id for you, the name you type here, your decks, your games and their results, your chat (90 days, longer only while a report about that game is open) and reports.'),
+      h('li', null, 'choom.gg receives and keeps: a random id for you, the name you type here, your decks, your games and their results, your chat (90 days, longer only while a report about that game is open), reports and disputes.'),
       h('li', null, 'The other player sees your name and keeps a replay with it.'),
       h('li', null, 'This server keeps your name, that random id and your last games: who you played and how it ended. It keeps no chat. "Forget me" removes them.'),
       h('li', null, h('a', { href: PRIVACY_URL, target: '_blank', rel: 'noreferrer' }, 'choom.gg’s privacy policy')),
@@ -98,6 +98,6 @@ export function missedEnd({ ui, act }) {
     h('p', null, `You played ${ui.rivalName}${ui.seat ? `, from seat ${ui.seat.toUpperCase()}` : ''}.`),
     h('div', { class: 'buttons' },
       h('button', { type: 'button', class: 'main', 'data-act': 'again', onclick: act.again }, 'Back to the lobby'),
-      h('button', { type: 'button', 'data-act': 'report', onclick: act.openReport }, `Report ${ui.rivalName}`)),
+      h('button', { type: 'button', 'data-act': 'report', onclick: () => act.openReport() }, `Report ${ui.rivalName}`)),
   );
 }

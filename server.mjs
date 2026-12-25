@@ -50,6 +50,11 @@ const routes = {
     if (!REASONS.includes(body.reason)) throw new Problem('Choose a reason.');
     return tables.report(known(player), { matchId: text(body.matchId, 64), reason: body.reason, details: text(body.details, 500) });
   },
+  'POST /api/dispute': async ({ player, body }) => {
+    const details = text(body.details, 1000);
+    if (details.length < 10) throw new Problem('Say what went wrong, in at least 10 characters.');
+    return tables.dispute(known(player), { matchId: text(body.matchId, 64), details });
+  },
   'DELETE /api/me': async ({ player, response }) => {
     await tables.forget(known(player));
     response.setHeader('set-cookie', noCookie());

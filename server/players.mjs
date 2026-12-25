@@ -76,9 +76,9 @@ export function keepResult(player, { matchId, result }) {
   return true;
 }
 
-/** What choom.gg says. It replaces anything a page told us. */
+/** What choom.gg says. It replaces anything a page told us. Null: open again, because somebody disputes it. */
 export function settle(game, result) {
-  Object.assign(game, { result, settled: Date.now() });
+  Object.assign(game, result ? { result, settled: Date.now() } : { result: 'disputed', settled: null });
   save();
 }
 

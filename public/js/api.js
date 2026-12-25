@@ -29,6 +29,7 @@ export const seek = (body) => call('POST', '/api/game', body);
 export const leaveGame = () => call('DELETE', '/api/game');
 export const result = (body) => call('POST', '/api/result', body);
 export const report = (body) => call('POST', '/api/report', body);
+export const dispute = (body) => call('POST', '/api/dispute', body);
 export const forgetMe = () => call('DELETE', '/api/me');
 
 /** The card file as a map from identity key to card. The browser keeps it and asks only whether it changed. */

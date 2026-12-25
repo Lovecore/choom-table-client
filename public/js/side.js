@@ -57,7 +57,7 @@ function chat({ table, view, ui, act, nameOf }) {
       h('button', { type: 'submit' }, 'Send')),
     h('div', { class: 'buttons' },
       h('button', { type: 'button', 'data-act': 'mute', onclick: act.toggleMute }, ui.muted ? 'Unmute' : `Mute ${nameOf(rival)}`),
-      h('button', { type: 'button', 'data-act': 'report', onclick: act.openReport }, 'Report')),
+      h('button', { type: 'button', 'data-act': 'report', onclick: () => act.openReport() }, 'Report')),
   );
 }
 
@@ -88,7 +88,7 @@ function menu(ctx) {
       confirmed(ctx, 'leave', 'Leave the table', playing || view.phase === 'mulligan' ? 'Concede and leave' : 'Leave', act.leave)),
     h('section', null, h('h3', null, them),
       h('button', { type: 'button', onclick: act.toggleMute }, ui.muted ? 'Unmute their chat' : 'Mute their chat'),
-      h('button', { type: 'button', 'data-act': 'report', onclick: act.openReport }, 'Report this player')),
+      h('button', { type: 'button', 'data-act': 'report', onclick: () => act.openReport() }, 'Report this player')),
     h('section', { class: 'about' }, h('h3', null, 'About this table'),
       h('p', null, `Table ${view.id}. Ruleset ${view.ruleset}, behaviour ${table.behaviour ?? 'unknown'}. Quote these when you report a problem.`),
       h('button', { type: 'button', 'data-act': 'sync', onclick: () => table.sync() }, 'Fetch the board again')),
@@ -108,13 +108,16 @@ const REASONS = [['abusive_chat', 'Abusive chat'], ['cheating', 'Cheating'], ['s
 /** Works during the game and after it. The chat is not sent along: the table has it. */
 export function reportDialog({ ui, act, rivalName }) {
   if (!ui.reporting) return null;
-  return h('div', { class: 'dialog', role: 'dialog', 'aria-label': 'Report', 'data-key': 'report' },
+  const disputes = ui.reportAbout === 'result';
+  return h('div', { class: 'dialog', role: 'dialog', 'aria-label': disputes ? 'Dispute the result' : 'Report', 'data-key': 'report' },
     ui.reporting === 'sent'
       ? [h('p', null, ui.reportAnswer), h('button', { type: 'button', class: 'main', onclick: act.closeReport }, 'Close')]
       : h('form', { onsubmit: (event) => { event.preventDefault(); act.sendReport(Object.fromEntries(new FormData(event.target))); } },
-        h('h2', null, `Report ${rivalName}`),
-        REASONS.map(([id, words], index) => h('label', null, h('input', { type: 'radio', name: 'reason', value: id, required: true, checked: index === 0 }), ` ${words}`)),
-        h('label', null, 'What happened? (optional)', h('textarea', { name: 'details', maxlength: 500, rows: 3 })),
+        h('h2', null, disputes ? 'Dispute the result' : `Report ${rivalName}`),
+        !disputes && REASONS.map(([id, words], index) => h('label', null, h('input', { type: 'radio', name: 'reason', value: id, required: true, checked: index === 0 }), ` ${words}`)),
+        disputes
+          ? h('label', null, 'What did the table get wrong?', h('textarea', { name: 'details', minlength: 10, maxlength: 1000, rows: 3, required: true }))
+          : h('label', null, 'What happened? (optional)', h('textarea', { name: 'details', maxlength: 500, rows: 3 })),
         ui.reportProblem && h('p', { class: 'problem', role: 'alert' }, ui.reportProblem),
         h('div', { class: 'buttons' }, h('button', { type: 'submit', class: 'main' }, 'Send'), h('button', { type: 'button', onclick: act.closeReport }, 'Cancel'))),
   );

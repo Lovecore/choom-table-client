@@ -216,8 +216,10 @@ const act = {
     await act.again();
   },
 
-  openReport() {
+  /** `about`: the rival (a report), or the result (a dispute). */
+  openReport(about = 'rival') {
     ui.reporting = 'open';
+    ui.reportAbout = about;
     ui.reportProblem = null;
     ui.paneOpen = false;
     draw();
@@ -228,9 +230,11 @@ const act = {
   },
   async sendReport(report) {
     try {
-      const { passedOn } = await api.report({ ...report, matchId: ui.matchId });
+      const disputes = ui.reportAbout === 'result';
+      if (disputes) await reported; // Else this page's own word on the result could arrive after the dispute.
+      const { passedOn } = await (disputes ? api.dispute : api.report)({ ...report, matchId: ui.matchId });
       ui.reporting = 'sent';
-      ui.reportAnswer = passedOn ? 'Sent. The staff of choom.gg read it.' : 'Noted. This is the sandbox, so it went to this server and no further.';
+      ui.reportAnswer = passedOn ? (disputes ? 'Sent. The staff of choom.gg look at the game and decide.' : 'Sent. The staff of choom.gg read it.') : 'Noted. This is the sandbox, so it went to this server and no further.';
     } catch (error) {
       ui.reportProblem = error.message;
     }
@@ -387,7 +391,10 @@ function ending(ctx) {
     h('h2', { role: 'status' }, title), h('p', null, detail),
     h('div', { class: 'buttons' },
       h('button', { type: 'button', class: 'main', 'data-act': 'again', onclick: act.again }, 'Back to the lobby'),
-      h('button', { type: 'button', 'data-act': 'report', onclick: act.openReport }, `Report ${ctx.rivalName}`)));
+      h('button', { type: 'button', 'data-act': 'report', onclick: () => act.openReport() }, `Report ${ctx.rivalName}`),
+      // Only a result the table recorded can be disputed. For the 48 hours after the game your server would read
+      // `disputableUntil`; here, in its first minute, the table itself has just said so.
+      ctx.view.outcome?.called && h('button', { type: 'button', 'data-act': 'dispute', onclick: () => act.openReport('result') }, 'Dispute the result')));
 }
 
 /** Lets go of a chosen card or a half-made move that the newest view has overtaken. */

@@ -122,6 +122,11 @@ test('the word of choom.gg on how a game ended replaces the word of a page', asy
   says.matches = [];
   await wait(700);
   assert.deepEqual([(await list(ida))[0], (await list(joe))[0]], [['Max', 'won'], ['Ned', 'draw']]);
+
+  // A dispute goes to choom.gg, and opens the result again.
+  await joe.call('POST', '/api/dispute', { matchId: 'm-10', details: 'It counted a Gig twice.' });
+  assert.deepEqual(heard.findLast(({ what }) => what === 'POST /matches/m-10/dispute')?.body, { ref: joe.ref, details: 'It counted a Gig twice.' });
+  assert.deepEqual((await list(joe))[0], ['Ned', 'disputed']);
 });
 
 test('says why a search ended, and notices one that is just gone', async () => {

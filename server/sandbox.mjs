@@ -1,9 +1,10 @@
 // Where a player's `table` comes from in the sandbox: a room for two players who share an invite code.
 //
-// `cross-play.mjs` has the same five functions for live matches, and `server.mjs` picks one of the two by the key:
+// `cross-play.mjs` has the same six functions for live matches, and `server.mjs` picks one of the two by the key:
 //
 //   seek     look for a game               status   how it is going, with this player's own `table`
 //   leave    stop looking, or stand up     report   pass on a report            forget   delete the player
+//   dispute  say that the table got the result wrong
 import { randomInt } from 'node:crypto';
 import { config, readKey } from './config.mjs';
 import { noteMatch, removePlayer } from './players.mjs';
@@ -135,6 +136,12 @@ export function leave(player) {
 export function report(player, { reason, details }) {
   if (!gameOf.get(player.ref)?.roomId) throw new Problem('There is no game to report.', { status: 404 });
   console.log(`a player reported their rival: ${reason}${details ? ' (with details)' : ''}`);
+  return { passedOn: false };
+}
+
+/** Nor does it look at a result again. */
+export function dispute(player) {
+  if (!gameOf.get(player.ref)?.roomId) throw new Problem('There is no game to dispute.', { status: 404 });
   return { passedOn: false };
 }
 
