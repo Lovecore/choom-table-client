@@ -311,7 +311,7 @@ function sitDown() {
   table.addEventListener('change', () => {
     if (table !== mine) return;
     if (isFinished(table.view) && !told) {
-      // Our server cannot ask choom.gg how a game ended: this page is the only one that knows.
+      // In the sandbox this page is the only one that tells our server.
       told = true;
       reported = api.result({ matchId: ui.matchId, result: resultOf(table.view) }).catch(() => {});
     }

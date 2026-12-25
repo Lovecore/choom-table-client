@@ -3,13 +3,15 @@
 // The same five functions as `sandbox.mjs`. One loop asks choom.gg how ALL our players are going, and everything else in
 // here reads what it brought. Nothing about a search or a match is saved: after a restart the next answer has them all.
 import { config, readKey } from './config.mjs';
-import { beingDeleted, byRef, gameOf, keepResult, noteMatch, removePlayer, save } from './players.mjs';
+import { beingDeleted, byRef, gameOf, keepResult, noteMatch, removePlayer, save, settle, unsettled } from './players.mjs';
 import { Problem } from './problem.mjs';
 
 // A searching page we have not heard from. Its search has to stop, or the player is matched while nobody is there, and has
 // to wait before the next one. Not shorter than this: a browser slows the timers of a hidden page to one a minute.
 const SILENT_MS = 75_000;
 const SLOW_MS = 15_000;
+const ASK_AGAIN_MS = 600_000; // A result that is not there yet, or that the staff of choom.gg are looking at.
+const TOO_OLD_MS = 7 * 86_400_000; // Nobody waits for the result of a game this old.
 
 /** What a player reads when choom.gg says no. A code that is missing here is new, or our own mistake. */
 const WORDS = {
@@ -25,6 +27,7 @@ const WORDS = {
   new_player_cap: 'We cannot add more new cross-play players today.',
   report_cap: 'That is a lot of reports in one hour. Try again later.',
   unknown_match: 'We cannot find that game.',
+  bad_match: 'We cannot find that game.',
   unknown_player: 'We cannot find that game.',
   rate_limited: 'Too busy. Try again in a moment.',
   table_paused: 'choom.gg has paused new games. Try again later.',
@@ -89,10 +92,11 @@ const wait = (ms) => new Promise((go) => setTimeout(go, ms).unref());
 async function run() {
   for (;;) {
     let pause = 0;
-    if (!live.at || trouble || live.searching.size || live.matches.size) {
+    if (!live.at || trouble || live.searching.size || live.matches.size || waitingForResults()) {
       try {
         await ask();
         await tidy();
+        await results();
       } catch (problem) {
         trouble = problem.code ?? 'unavailable';
         // Somebody has to act: ask slowly. Anything else passes by itself, and a search that is not asked about is lost.
@@ -114,6 +118,42 @@ async function tidy() {
     await stopSearch(ref);
   }
   for (const player of beingDeleted()) if (!live.matches.has(player.ref)) await forget(player);
+}
+
+const waitingForResults = () => unsettled().some(({ game }) => Date.now() - game.at < TOO_OLD_MS && Date.now() - (askedAt.get(game.matchId) ?? 0) >= ASK_AGAIN_MS);
+const askedAt = new Map(); // matchId -> when we last asked how it ended.
+
+/** How the games ended that are over, straight from choom.gg: a page can be closed too early, and can say what it likes. */
+async function results() {
+  for (const { player, game } of unsettled()) {
+    if (live.matches.get(player.ref)?.matchId === game.matchId || Date.now() - game.at > TOO_OLD_MS) continue;
+    if (Date.now() - (askedAt.get(game.matchId) ?? 0) < ASK_AGAIN_MS) continue;
+    askedAt.set(game.matchId, Date.now());
+    let result;
+    try {
+      result = resultFor(player, await call('GET', `/matches/${game.matchId}`));
+    } catch (problem) {
+      // Not a match of this key's project, such as a game from the sandbox: what we have stays.
+      if (!['bad_match', 'unknown_match'].includes(problem.code)) {
+        askedAt.delete(game.matchId);
+        throw problem;
+      }
+      result = game.result ?? 'not seen';
+    }
+    if (result) {
+      askedAt.delete(game.matchId);
+      settle(game, result);
+    }
+  }
+}
+
+/** In the words of our own list. Null: not known yet. */
+function resultFor(player, { state, result, players }) {
+  if (state === 'not_started' || state === 'unfinished') return 'no game';
+  if (state !== 'finished' || result === 'review') return null;
+  if (result === 'draw') return 'draw';
+  if (result === 'void' || result === 'unconfirmed') return 'does not count';
+  return players.find(({ ref }) => ref === player.ref)?.seat === result ? 'won' : 'lost';
 }
 
 const stopSearch = (ref) => inLine(async () => {

@@ -43,7 +43,7 @@ players meet each other, your testers and the staff of choom.gg.
 |---|---|
 | `server.mjs` | Serves the page and answers its few calls. |
 | `server/sandbox.mjs` | A game in the sandbox: makes a room for two players who share a code. |
-| `server/cross-play.mjs` | A live game: searches, asks how all the searches are going, passes on reports, deletes players. |
+| `server/cross-play.mjs` | A live game: searches, asks how all the searches are going and how each game ended, passes on reports, deletes players. |
 | `server/players.mjs` | Who is asking: a secret in a cookie, and the random `ref` choom.gg sees. Keeps each player's last games. |
 | `server/cards.mjs` | Keeps the card file, and asks again when the table has a new build. |
 | `public/js/table.js` | The connection: signs in, refreshes, comes back, sends one command at a time. |
@@ -67,7 +67,8 @@ is the whole difference between the two.
 - **Every view replaces the last one.** Nothing is kept beside it except what the player is in the middle of choosing.
 - **Leaving is not conceding.** A player who leaves a running game for good sends `CONCEDE` and then `LEAVE`, so that nobody has to
   wait for them.
-- **Only the player's page sees how a game ended.** It tells the server, which writes it down.
+- **The server asks choom.gg how a live game ended.** The player's page says it first, so that the list is right at once, but a page
+  can be closed too early and can say what it likes. In the sandbox the page is all there is.
 - **A search stops when the page has gone quiet.** Otherwise the player is matched while nobody is there.
 
 ## Before real players use it

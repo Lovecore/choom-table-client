@@ -44,7 +44,7 @@ const routes = {
     await tables.leave(known(player));
     return { left: true };
   },
-  // No call of choom.gg's tells a server who won, so the player's own page does.
+  // What the player's page saw, so that the list is right at once. In cross-play choom.gg's own word replaces it.
   'POST /api/result': async ({ player, body }) => ({ kept: keepResult(known(player), body) }),
   'POST /api/report': async ({ player, body }) => {
     if (!REASONS.includes(body.reason)) throw new Problem('Choose a reason.');

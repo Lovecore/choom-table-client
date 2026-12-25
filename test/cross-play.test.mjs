@@ -12,6 +12,7 @@ const PORT = 4391;
 const home = mkdtempSync(join(tmpdir(), 'table-client-'));
 const playersFile = join(home, 'players.json');
 const says = { searching: [], matches: [], ended: [] }; // What the stand-in answers on /queue.
+const ends = new Map(); // matchId -> what the stand-in answers on /matches/:matchId.
 const refuse = new Map(); // `METHOD /path` -> [status, body], once.
 const heard = [];
 let standIn;
@@ -27,7 +28,8 @@ before(async () => {
     heard.push({ what, body: raw && JSON.parse(raw), key: request.headers.authorization });
     const no = refuse.get(what);
     refuse.delete(what);
-    const [status, body] = no ?? [200, request.url === '/queue' ? { stage: 'testing', pollMs: 200, stoppedUntil: null, ...says } : { left: true, deleted: true, reported: true }];
+    const asked = /^GET \/matches\/(.+)$/.exec(what)?.[1];
+    const [status, body] = no ?? (asked && [200, ends.get(asked) ?? { matchId: asked, state: 'playing', result: null, players: [] }]) ?? [200, request.url === '/queue' ? { stage: 'testing', pollMs: 200, stoppedUntil: null, ...says } : { left: true, deleted: true, reported: true }];
     if (request.url === '/queue') says.ended = [];
     response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
   });
@@ -84,6 +86,42 @@ test('a search, a match, a result', async () => {
   assert.equal(later.state, 'none', 'over, even while the last answer still lists it');
   assert.deepEqual(later.games.map(({ rival, result }) => [rival, result]), [['Cid', 'won']]);
   says.matches = [];
+});
+
+test('the word of choom.gg on how a game ended replaces the word of a page', async () => {
+  const [ida, joe] = [await player('Ida'), await player('Joe')];
+  const list = async (one) => (await one.game()).games.map(({ rival, result }) => [rival, result]);
+  says.matches = [matchFor(ida, 'm-8', 'Kim'), { ...matchFor(joe, 'm-9', 'Lou'), seat: 'b' }];
+  says.searching = [searching(ida)]; // So that our server is asking already.
+  await ida.search();
+  says.searching = [];
+  await wait(500);
+  assert.equal(heard.filter(({ what }) => /matches\/m-[89]/.test(what)).length, 0, 'not before the game is over');
+
+  // Ida's page claims a win. Joe's was closed before the end.
+  await ida.call('POST', '/api/result', { matchId: 'm-8', result: 'won' });
+  ends.set('m-8', { state: 'finished', result: 'b', players: [{ seat: 'a', ref: ida.ref }] });
+  ends.set('m-9', { state: 'finished', result: 'b', players: [{ seat: 'b', ref: joe.ref }] });
+  says.matches = [];
+  await wait(700);
+  assert.deepEqual([await list(ida), await list(joe)], [[['Kim', 'lost']], [['Lou', 'won']]]);
+  await ida.call('POST', '/api/result', { matchId: 'm-8', result: 'won' });
+  assert.deepEqual(await list(ida), [['Kim', 'lost']], 'and a page cannot take it back');
+  await wait(500);
+  assert.equal(heard.filter(({ what }) => what === 'GET /matches/m-8').length, 1, 'asked once');
+
+  // A game choom.gg does not know keeps what the page said, and does not stand in the way of the next one.
+  says.matches = [matchFor(ida, 'dt-1', 'Max'), matchFor(joe, 'm-10', 'Ned')];
+  says.searching = [searching(ida)];
+  await ida.search();
+  says.searching = [];
+  await wait(500);
+  await ida.call('POST', '/api/result', { matchId: 'dt-1', result: 'won' });
+  refuse.set('GET /matches/dt-1', [400, { error: 'bad_match', message: '' }]);
+  ends.set('m-10', { state: 'finished', result: 'draw', players: [{ seat: 'a', ref: joe.ref }] });
+  says.matches = [];
+  await wait(700);
+  assert.deepEqual([(await list(ida))[0], (await list(joe))[0]], [['Max', 'won'], ['Ned', 'draw']]);
 });
 
 test('says why a search ended, and notices one that is just gone', async () => {

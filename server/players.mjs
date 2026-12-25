@@ -54,7 +54,7 @@ export function removePlayer(player) {
 
 // --- The player's own record of their games: the other name, and the result. Never the chat. ---
 
-/** A match has begun. The result comes later, from the player's own page: choom.gg has no call for it. */
+/** A match has begun. The result comes later: first from the player's own page, then from choom.gg, whose word counts. */
 export function noteMatch(player, { matchId, rival }) {
   if (!player || gameOf(player, matchId)) return;
   player.games = [...player.games, { matchId, rival, result: null, at: Date.now() }].slice(-KEPT_GAMES);
@@ -65,12 +65,26 @@ export const gameOf = (player, matchId) => player.games.find((game) => game.matc
 
 const RESULTS = ['won', 'lost', 'draw', 'disputed', 'no game', 'left', 'not seen'];
 
+/** What the player's own page saw. */
 export function keepResult(player, { matchId, result }) {
   const game = gameOf(player, matchId);
-  if (!game || !RESULTS.includes(result)) return false;
+  if (!game || game.settled || !RESULTS.includes(result)) return false;
   // `left` and `not seen` are only what we knew at the time: what the table said counts for more.
   if (game.result && !['left', 'not seen'].includes(game.result)) return false;
   game.result = result;
   save();
   return true;
 }
+
+/** What choom.gg says. It replaces anything a page told us. */
+export function settle(game, result) {
+  Object.assign(game, { result, settled: Date.now() });
+  save();
+}
+
+// A result can be disputed for two days, and the staff of choom.gg can then decide otherwise: so we ask once more after that.
+const FINAL_MS = 50 * 3_600_000;
+const isSettled = ({ at, settled }) => settled && (settled > at + FINAL_MS || Date.now() < at + FINAL_MS);
+
+/** Everybody's games that we have to ask choom.gg about. */
+export const unsettled = () => [...players.values()].flatMap((player) => player.games.filter((game) => !isSettled(game)).map((game) => ({ player, game })));
